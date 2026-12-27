@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ANIMS, OPTIONS, TOP, X, presets, random, skins} from '../src/actors/catalog.js';
+import {ANIMS, OPTIONS, TOP, X, dyes, presets, random, skins} from '../src/actors/catalog.js';
 import {frame} from '../src/actors/figure.js';
 import {portrait} from '../src/actors/portrait.js';
 import {sheet} from '../src/actors/sheet.js';
@@ -41,6 +41,20 @@ test('pixel edits override the painted cel', () => {
   const recipe = {...presets[0], edits: {'walk-1-3': {0: 9}}};
   assert.equal(frame(recipe, {anim: 'walk', dir: 1, frame: 3}).get(0, 0), 9);
   assert.equal(frame(recipe, {anim: 'walk', dir: 1, frame: 4}).get(0, 0), 255);
+});
+
+test('both arms stay behind the cape throughout the rear walk cycle', () => {
+  for (const actor of presets.filter(c => c.cape !== 'None')) {
+    const cloth = dyes[actor.trim];
+    for (const dir of [3, 4, 5]) for (const f of range(ANIMS.walk.frames)) {
+      const cel = frame(actor, {dir, anim: 'walk', frame: f});
+      // Sample the panel where the forearm crosses, clear of the moving hem.
+      for (let y = 15; y <= 21; y++) for (let x = 0; x <= 3; x++) {
+        const ink = cel.get(X + (dir === 5 ? x : -x), TOP + y);
+        assert.ok(cloth.includes(ink), [actor.name, dir, f, x, y].join(' '));
+      }
+    }
+  }
 });
 
 test('a change of sleeve keeps the reaching fingertips on target', () => {

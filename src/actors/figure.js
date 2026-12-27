@@ -89,11 +89,17 @@ export function frame(recipe,options={}){
    if(c.cape==='None')return;
    const wide=c.cape==='Long', end=Math.min(39,(wide?37:27)+dy);
    const drift=air+(walk&&side?-3:0), x=dx+lean;
-   if(side||diag){
+   if(rear&&diag){
+     // Show the back panel in three-quarter view, not just the trailing edge.
+     edge(x,0,'A',[-4,10+dy,3,10+dy,2,17+dy,1+drift,end-1,-4+drift,end-2,-10+drift,end,-7,19+dy]);
+     fill(x,0,'a',[-3,11+dy,1,11+dy,-1,18+dy,-1+drift,end-3,-4+drift,end-4,-8+drift,end-2]);
+     path(x,0,'n',[-8+drift,end-2,-4+drift,end-4,drift,end-3]);
+   }else if(side||diag){
      edge(x,0,'A',[-2,9+dy,1,11+dy,-3,19+dy,-6+drift,end-2,-10+drift,end,-8+drift,end-4,-11+drift,end-2,-8,19+dy,-5,11+dy]);
      path(x,0,'a',[-4,12+dy,-7,21+dy,-9+drift,end-3,-6+drift,end-5]);
    }else{
-     edge(dx,0,'A',[-5,10+dy,5,10+dy,8+drift,end-2,10+drift,end,3+drift,end-1,0,end,-7+drift,end-2,-10+drift,end]);
+     const shoulder=rear?4:5;
+     edge(dx,0,'A',[-shoulder,10+dy,shoulder,10+dy,8+drift,end-2,10+drift,end,3+drift,end-1,0,end,-7+drift,end-2,-10+drift,end]);
      fill(dx,0,'a',[-4,12+dy,2,12+dy,6+drift,end-3,1+drift,end-5,-2+drift,end-3,-4,21+dy,-7+drift,end-4]);
      path(dx,0,'n',[-6+drift,end-3,1+drift,end-2,6+drift,end-3])
    }
@@ -237,12 +243,16 @@ export function frame(recipe,options={}){
  if(long||coat||c.cut==='Tunic')skirt();
  torso();
  if(farFront||diag&&!walk)arm(false);
- if(rear&&c.cape!=='None')cape();
+ // Seen from behind, the cloth falls over both sleeves for the whole swing.
+ const underCape=rear&&c.cape!=='None';
+ if(underCape){
+   arm(true);
+   cape()
+ }
  const faceX=dx+lean+(bent>=7&&!front?2:0);
  drawHead(d,c,v,faceX,dy+(bent>=7?2:0)+(anim==="think"&&[2,3].includes(f)?1:0),anim,f,air);
- arm(true);
+ if(!underCape)arm(true);
  if(anim==='think'&&v===0&&f>=2&&f<=4)d.stamp(dx-1,9+dy,'kss/kss/.Sk');
- if(rear&&c.cape!=='None'&&!side&&walk&&swing[f]>2)d.line(dx-5,12+dy,dx-5,19+dy,'A');
  const out=flip?new Surface(W,H):surface;
  if(flip)out.paste(surface,0,0,true);
  const patch=recipe.edits?.[anim+'-'+dir+'-'+f];
