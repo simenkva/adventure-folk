@@ -3,7 +3,7 @@
    Coordinates in this file run from crown (0) to sole (42). */
 import {Surface} from '../core/surface.js';
 import {W,H,X,Y,TOP,ANIMS,dyes,hairs,skins,normalize} from './catalog.js';
-import {bodies,sideLegs,step,bob,swing,lift,wind} from './cels.js';
+import {bodies,sleeves,reaching,sideLegs,step,bob,swing,lift,wind} from './cels.js';
 import {drawHead} from './head.js';
 
 const modulo=(v,n)=>((v%n)+n)%n;
@@ -168,21 +168,27 @@ export function frame(recipe,options={}){
        [0,0,0,0,-1,-1,-1,-1,0,0,1,1,2],
        [0,0,-1,-1,-1,-2,-2,-2,-3,-3,-3,-3,-3]
      ];
-     row=runs[i].map((x,j)=>front?(j>7&&swing[i]>0?-sg:j<3?0:sg):diag?Math.round(x*.76)+sg:x);
+     row=runs[i].map((x,j)=>{
+       if(!front)return diag?Math.round(x*.76)+sg:x;
+       if(j>7&&swing[i]>0)return j===8?0:-sg;
+       return j<3?0:sg
+     });
      if(front&&swing[i]>2)row=row.slice(0,-1)
    }else if((anim==='think'&&act)||(talk&&act&&f>0&&f<7)|| (act&&reach)){
      const thinking=anim==='think';
      const h=thinking?[9,4,1,1,2,6][f]:talk?[0,7,4,3,5,4,6,0][f]:[0,8,4,2][reach];
      const wx=thinking?(front?-4:side?5:7)+(front?-1:1)*[0,1,0,0,0,1][f]:talk?(front?6:9):front?2+reach:4+reach*3;
-     const ex=thinking?(front?-2:2):Math.round(wx*.5), ey=thinking?8:talk?7:Math.max(2,h);
-     const sleeve=(x1,y1,x2,y2,w)=>{
-       edge(ox,oy,'u',[x1-2,y1-1,x1+1,y1-1,x2+1,y2,x2-1,y2+1,x2-2,y2]);
-       path(ox,oy,'U',[x1-1,y1,x2-1,y2]);
-     };
-     sleeve(0,1,ex,ey);
-     edge(ox,oy,'u',[ex-1,ey-2,wx-1,h-2,wx+1,h-1,wx+1,h+1,ex+1,ey+2,ex-2,ey+1]);
-     d.line(ox+ex,oy+ey,ox+wx,oy+h,'u');
-     d.line(ox+wx,oy+h-1,ox+wx,oy+h+1,'a');
+     if(!front&&reach>=2){
+       d.stamp(ox-2,oy,reaching[reach-2]);
+     }else{
+       const ex=thinking?(front?-2:2):Math.round(wx*.5), ey=thinking?8:talk?7:h;
+       edge(ox,oy,'u',[-1,0,1,0,ex+1,ey,ex-1,ey+1,ex-2,ey,-2,2]);
+       path(ox,oy,'U',[-1,2,ex-1,ey]);
+       d.dot(ox,oy+1,'I');
+       edge(ox,oy,'u',[ex-1,ey-2,wx-1,h-2,wx+1,h-1,wx+1,h+1,ex+1,ey+2,ex-2,ey+1]);
+       d.line(ox+ex,oy+ey,ox+wx,oy+h,'u');
+       d.line(ox+wx,oy+h-1,ox+wx,oy+h+1,'a');
+     }
      wrist=[ox+wx+(thinking?-1:1),oy+h-(thinking?4:2)];palm=!thinking;
    }else if(bent>=3){
      if(act){
@@ -190,20 +196,25 @@ export function frame(recipe,options={}){
        if(front)row=row.map(n=>-Math.round(n*.5))
      }else row=[0,0,-1,-1,-2,-2,-2,-1,0,1,2]
    }else if(!side){
-     row=[0,0,1,1,1,1,1,1,1,1,0,0,0].map(n=>sg*n)
+     row=[0,0,1,1,1,1,1,1,1,1,1,0,0].map(n=>sg*n)
    }else row=[0,0,0,0,0,-1,-1,-1,-1,0,0,1,1];
    if(!wrist){
+     const upper=c.cut==='Dress'?sleeves.dress:sleeves.fitted;
+     const cuff=c.cut==='Robe'?sleeves.robe:sleeves.cuff;
      for(let j=0;j<row.length;j++){
-       const x=ox+row[j], y=oy+j, puff=j<5&&j>0&&c.cut!=='Coat';
-       let ink=j===0?'.kkk.':puff?'kIuuUk':j===row.length-1?'.kak.':j===6?'kuUUk':j<6?'kIuUk':'.kuUk';
-       if(puff&&j===4)ink='kuUuUk';
-       if(!lit)ink=ink.replace(/[Iu]/g,'U');
-       d.stamp(x-2,y,ink)
+       const toWrist=row.length-1-j;
+       let ink=upper[j]??cuff[toWrist]??'.kuUk';
+       if(!lit){
+         ink=ink.replaceAll('u','U').replace('I','U');
+         if(j<4)ink=ink.replace('U','u')
+       }
+       if(!near)ink=ink.split('').reverse().join('');
+       d.stamp(ox+row[j]-2,oy+j,ink)
      }
      wrist=[ox+row.at(-1)-1,oy+row.length];
    }
    const [mx,my]=wrist;
-   d.stamp(mx,my,palm?'..sk/ssssk/SSSk/.kk.':'kak/kss/kSs/.kk')
+   d.stamp(mx,my,palm?'..sk/ssssk/SSSk/.kk.':near?'ksk/kss/kSs/.kk':'ksk/ssk/sSk/kk.')
  }
  function hairBack(){
    if(!['Waves','Braid'].includes(c.hair)||rear)return;

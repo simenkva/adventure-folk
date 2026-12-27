@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ANIMS, OPTIONS, presets, random} from '../src/actors/catalog.js';
+import {ANIMS, OPTIONS, TOP, X, presets, random, skins} from '../src/actors/catalog.js';
 import {frame} from '../src/actors/figure.js';
 import {portrait} from '../src/actors/portrait.js';
 import {sheet} from '../src/actors/sheet.js';
@@ -41,6 +41,19 @@ test('pixel edits override the painted cel', () => {
   const recipe = {...presets[0], edits: {'walk-1-3': {0: 9}}};
   assert.equal(frame(recipe, {anim: 'walk', dir: 1, frame: 3}).get(0, 0), 9);
   assert.equal(frame(recipe, {anim: 'walk', dir: 1, frame: 4}).get(0, 0), 255);
+});
+
+test('a change of sleeve keeps the reaching fingertips on target', () => {
+  // Contact cel, measured from the ground pivot horizontally and crown vertically.
+  for (const cut of OPTIONS.cut) for (const build of OPTIONS.build) {
+    const actor = {...presets[0], cut, build};
+    const diagonal = {Fine: 15, Medium: 14, Broad: 13}[build];
+    for (const [dir, x] of [[1, diagonal], [2, 18], [3, diagonal], [5, -diagonal], [6, -18], [7, -diagonal]]) {
+      const cel = frame(actor, {anim: 'reach', dir, frame: 3});
+      assert.equal(cel.get(X + x, TOP + 11), skins[actor.skin][1], [cut, build, dir].join(' '));
+      assert.equal(cel.get(X + x + Math.sign(x), TOP + 11), 0);
+    }
+  }
 });
 
 test('a sheet holds every cel once', () => {

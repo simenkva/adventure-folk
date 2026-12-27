@@ -32,6 +32,20 @@ export const bodies=[
  ['...kkSSkk...','..kuuuuuuk..','.kTtttttttk.','kTttttttttk.','kTTttttttTTk','.kTtttttTTTk','.kTtttttTTk.','..kTttttTTk.','..kTTtttTTk.','..kTTTttTTk.','..k6666666k.','..ktttttTTk.','.kTtttttTTk.','.kTTTttTTTk.','.kTTTTTTTTk.'],
  ['...kkSSkk...','..kuuuuuuk..','.kttttttttk.','ktttttttttTk','kttttttttTTk','.kttttttTTk.','.kTtttttTTk.','..kTttttTk..','..kTTttTTk..','..kTTTTTTk..','..k666666k..','..kTttttTk..','.kTtttttTTk.','.kTTttttTTk.','.kTTTTTTTTk.']
 ];
+// Hanging sleeves. The centre column follows the arm, outer seam on the left.
+// The cuffs are indexed from the wrist back towards the elbow.
+export const sleeves={
+ fitted:['..kk.', '.kIuk', '.kuuk', '.kuUk', '.kuUk', '.kuUk', '.kUk.'],
+ dress: ['..kk.', '.kIuk', 'kIuUk', 'kuuUk', 'kUuUk', '.kuUk', '.kUk.'],
+ cuff:  ['.kak.', '.kuk.'],
+ robe:  ['.kak.', '.kUak']
+};
+// Three-quarter and profile reaches. Both start two pixels left of the
+// shoulder. The last column of trim meets the open palm.
+export const reaching=[
+ '..kk/.kIukk/.kuuUkkkkkkkk/..kuuuuuuuuua/...kUUUuuuuua/.....kkkUUUUa/........kkkkk',
+ '..kkkkkk/.kIuuuukkkkkkkka/.kuuuuuUuuuuuuua/..kUUUUuuUUUUUua/...kkkkUUkkkkkk/.......kk'
+];
 // Eight outlines in the walk folio. Each row describes a complete leg's
 // silhouette from hip to heel, followed by a boot shape and a highlight.
 export const sideLegs=[
