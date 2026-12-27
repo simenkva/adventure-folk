@@ -56,6 +56,17 @@ test('a change of sleeve keeps the reaching fingertips on target', () => {
   }
 });
 
+test('changing outfits leaves the neutral face intact', () => {
+  for (const actor of presets) for (const dir of [0, 1, 2, 6, 7]) {
+    const head = cut => {
+      const cel = frame({...actor, cut}, {anim: 'stand', dir});
+      return cel.data.slice(0, (TOP + 8) * cel.w);
+    };
+    const expected = head(actor.cut);
+    for (const cut of OPTIONS.cut) assert.deepEqual(head(cut), expected, [actor.name, cut, dir].join(' '));
+  }
+});
+
 test('a sheet holds every cel once', () => {
   const {atlas, w, h, data} = sheet(presets[0]);
   assert.equal(Object.keys(atlas.frames).length, 8 * Object.values(ANIMS).reduce((n, a) => n + a.frames, 0));

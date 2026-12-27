@@ -6,10 +6,12 @@ Use the current source in `src/` as the baseline. Keep the 320 × 200 scene, bot
 
 ## 1. Draw the neutral cast
 
-- [ ] Capture standing views of all eight presets in both palettes. Save a short walk and talk comparison for Rowan, Elin, Corvane and Marta. Judge them in Briar Glen at 1× before inspecting the cels at 4×.
-- [ ] Start with shoulders and upper arms in `src/actors/figure.js`. The current sleeve runs add a puff to every cut except Coat. Draw a relaxed shoulder, narrower upper arm and clear elbow. Choose fullness by costume. Compare the same build in different cuts, then the same cut on Fine, Medium and Broad builds.
-- [ ] Check the relaxed hand and wrist, then the separate bent-arm drawings for speech, thought, reaching and picking up. Make sure narrowing a sleeve leaves the hand in the right place.
-- [ ] In a separate pass, refine neutral faces in `cels.js` and `head.js`. Check shared gaze, jaw, hairline and facial landmarks through front, three-quarter and profile turns. Compare the workshop portraits and the custom Briar Glen portraits with their figures.
+- [x] Capture all eight standing turns for each preset in both palettes. Compare Rowan, Elin, Corvane and Marta walking and talking at game size and 4×.
+- [x] Draw a relaxed shoulder, narrower upper arm and clear elbow. Keep a small puff on the dress. Compare the six cuts on Fine, Medium and Broad builds.
+- [x] Check the relaxed hand and wrist, then the bent-arm drawings for speech, thought, reaching and picking up. Preserve fingertip contact when the sleeve changes.
+- [x] Refine the neutral cheek, chin and mouth in a separate pass. Check gaze, hairline and facial landmarks through front, three-quarter and profile turns. Compare the workshop portraits and the custom Briar Glen portraits with their figures.
+
+The first pass keeps the existing portraits and walk timing. The offline build was checked in Chrome at 1380 and 375 pixels wide, including dialogue, wardrobe, pixel edits, actor reload and exports. All eight preset atlases retained their frame names, positions, pivots and timing.
 
 **Review** — At game size each actor should have a distinct outline and a clear direction of attention. Check the full turn and walk loop for sudden changes in arm width, hidden eyes, detached hands and clothing overlaps. Review the sleeve and face changes separately.
 

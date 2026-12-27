@@ -32,23 +32,23 @@ export function drawHead(d,c,v,x,y,anim,f,wind){
  // The eye positions are shared by the open and closed lids.
  if(rear)return;
  const dark=c.skin==='Umber'||c.skin==='Bronze',beard=c.beard!=='None';
- const full=c.build==='Broad',soft=c.cut==='Dress'||c.cut==='Apron';
+ const full=c.build==='Broad';
  const mouth=anim==='talk'?speech[f]:0;
  const lip=dark?'k':'r',shade=dark?'r':c.skin==='Warm'?'6':'S';
  const at=(a,b,i)=>d.dot(x+a,y+b,i);
  const cut=(a,b,i)=>d.stamp(x+a,y+b,i.replaceAll('~',shade));
  if(v===0){
-   cut(-3,3,'~ssssss/sssssss/~ssssss/.~ssss./..sss..');
+   cut(-3,3,'~ssssss/sssssss/sssssss/.sssss./..sss..');
    if(full)cut(-3,6,'~sssss~/.~sss~.');
  }else if(v===1){
-   cut(-3,3,'.~sssssk/.ssssssk/s~sssssk/.~ssssk./..~sssk.');
+   cut(-3,3,'.~sssssk/.ssssssk/~ssssssk/.~ssssk./..~sssk.');
    if(full)cut(-2,6,'~sssssk/.~sss~.');
  }else{
-   cut(-2,3,'...sssk./.~ssssk./.s~ssss./..~sssk./...ss~k.');
+   cut(-2,3,'...sssk./.~ssssk./.s~ssss./..~sssk./...~ssk.');
  }
  const [eye,far,nose,lipX]=[[-2,2,0,0],[-1,2,1,1],[2,2,4,3]][v];
  if(side){at(4,5,'s');at(5,5,'k')}
- if(beard||dark||(!side&&!soft))at(nose,5,'L');
+ if(!side||beard||dark)at(nose,5,'L');
  if(dark)cut(-1,8,'rrs');
  if(beard){
    const a=v===0?-3:v===1?-2:0;
@@ -66,8 +66,12 @@ export function drawHead(d,c,v,x,y,anim,f,wind){
  const line=beard?7:6;
  if(mouth===0){
    at(lipX,line,lip);
-   if(!side)at(lipX-1,line,beard&&dark?'s':lip);
-   if(!side&&!beard&&soft)at(lipX-2,line-1,shade);
+   // Keep the resting mouth centred between the eyes. In three-quarter
+   // view the far corner disappears around the cheek.
+   if(v===0&&!beard){
+     at(-1,line,shade);
+     at(1,line,shade)
+   }else if(!side)at(lipX-1,line,beard&&dark?'s':lip);
  }else if(mouth===1){
    at(lipX,line,'k');at(lipX-1,line,lip)
  }else if(mouth===2){
