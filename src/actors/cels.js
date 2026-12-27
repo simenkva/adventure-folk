@@ -40,6 +40,17 @@ export const sleeves={
  cuff:  ['.kak.', '.kuk.'],
  robe:  ['.kak.', '.kUak']
 };
+// Corvane gathers his robe with one hand. The elbow stays low, while the
+// forearm folds back up to his chest. The rear view hides the hand.
+export const guarded=[
+ '.kk/kIuk/kuuUk/kuUk/kuUk/kuUk...kk/kUuk..kssk/kUuk.kasSk/.kuUkaakk/.kuuuuk/..kUUk/...kk',
+ '.kk/kIuk/kuuUk/kuUk/kuUk....kk/kuUk...kssk/kUuk..kaSk/kUuk.kaak/.kuUkuuk/.kuuuuk/..kUUk/...kk',
+ '.kk/kIuk/kuuUk/kuUk..kk/kuUk.kssk/kuUk.kaSk/kUukkaak/kUukuuk/.kuUuk/.kuuk/..kk',
+ '.kk/kIuk/kuuUk/kuUk/kuUk/kuUk/kUuk/kUuk/.kuUk/.kuuk/..kk',
+ '.kk/kIuk/kuuUk/kuUk/kuUk/kuUk/kUuk/kUuk/kuUk/.kUuk/..kk'
+];
+// Five positions of the planted boot compensate for 2.5 px travel per cel.
+export const cautiousStep=[5,2,0,-3,-5,-6,-2,3];
 // Three-quarter and profile reaches. Both start two pixels left of the
 // shoulder. The last column of trim meets the open palm.
 export const reaching=[

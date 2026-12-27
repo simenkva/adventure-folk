@@ -35,7 +35,13 @@
     <button id="ccw" title="Turn left" aria-label="Turn left">‹</button>
     <canvas width="246" height="336" id="portrait" aria-label="Current sprite. Choose Pixel edit to draw on this frame."></canvas>
     <button id="cw" title="Turn right" aria-label="Turn right">›</button>
-    <div class="view" role="group" aria-label="Preview"><button id="figure" aria-pressed="true">Figure</button><button id="face" aria-pressed="false">Talking</button></div>
+    <div class="view" role="group" aria-label="Preview"><button id="figure" aria-pressed="true">Figure</button><button id="face" aria-pressed="false">Talking</button><button id="compare" aria-pressed="false">Acting</button></div>
+    <div id="acting" hidden>
+      <div id="readings" role="group" aria-label="Choose a performance for the scene and export"></div>
+      <label class="strength">Intensity <input id="intensity" type="range" min="0" max="1" step=".05" value="1"><output id="amount" for="intensity">1</output></label>
+      <div class="bearing"><label>Temperament <select id="temperament"><option>Reserved</option><option>Timid</option></select></label>
+        <label><input id="labels" type="checkbox" checked> Labels</label></div>
+    </div>
   </div>
   <div class="controls">
     <div class="transport">

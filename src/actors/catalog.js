@@ -15,6 +15,7 @@ export const OPTIONS={cut:['Doublet','Dress','Coat','Robe','Tunic','Apron'],hair
 // Every recipe passes through here: unknown values fall back to the first option.
 export function normalize(recipe={}){
   const o={name:String(recipe.name||'Traveler').slice(0,35)};
+  o.temperament=recipe.temperament==='Timid'?'Timid':'Reserved';
   for(const [k,opts] of Object.entries(OPTIONS))o[k]=opts.includes(recipe[k])?recipe[k]:opts[0];
   return o
 }

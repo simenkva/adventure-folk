@@ -2,7 +2,7 @@
 import {speech} from './catalog.js';
 import {faces,fringe,hats,pickHatX} from './cels.js';
 
-export function drawHead(d,c,v,x,y,anim,f,wind){
+export function drawHead(d,c,v,x,y,anim,f,wind,acting){
  const rear=v>=3,side=v===2, blink=(anim==='idle'&&f===12)||(anim==='think'&&f===2);
  const hair=c.hair;
  d.stamp(x-4,y,faces[v]);
@@ -60,6 +60,8 @@ export function drawHead(d,c,v,x,y,anim,f,wind){
    }
  }
  for(const px of side?[eye]:[eye,far]){
+   if(acting?.afraid&&!blink)at(px-1,4,'F');
+   if(acting?.mood==='angry')at(px+(px===eye?1:-1),3,acting.strong?'k':shade);
    at(px,4,blink?shade:'k');
    if(blink)at(px-1,4,shade)
  }
@@ -72,6 +74,7 @@ export function drawHead(d,c,v,x,y,anim,f,wind){
      at(-1,line,shade);
      at(1,line,shade)
    }else if(!side)at(lipX-1,line,beard&&dark?'s':lip);
+   if(acting?.brace)cut(lipX-1,line,side?'kk':'kkk');
  }else if(mouth===1){
    at(lipX,line,'k');at(lipX-1,line,lip)
  }else if(mouth===2){

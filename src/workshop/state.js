@@ -5,6 +5,7 @@ import {celKey} from '../actors/actor-file.js';
 
 export const state = {
   actors: presets.map(recipe => ({...recipe})),
+  readings: presets.map(() => ({mood: 'neutral', intensity: 1})),
   index: 0,
   palette: 'Storybook',
   anim: 'walk',
@@ -13,6 +14,7 @@ export const state = {
 };
 
 export const recipe = () => state.actors[state.index];
+export const performanceOf = () => state.readings[state.index];
 export const currentCel = () => celKey(state.anim, state.dir, state.frame);
 export const frameCount = () => ANIMS[state.anim].frames;
 

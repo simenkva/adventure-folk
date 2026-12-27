@@ -3,16 +3,16 @@
    docs/scenes.md describes the scene format. Input coordinates and movement
    stay in game pixels. */
 import {Surface} from '../core/surface.js';
-import {ANIMS, STRIDE, X, Y} from '../actors/catalog.js';
+import {ANIMS, X, Y} from '../actors/catalog.js';
+import {gait} from '../actors/performance.js';
 import {frame} from '../actors/figure.js';
 
-const WALK_SPEED = 31.5;  // game pixels per second
 const DEPTH = 1.75;       // vertical distance counts for more, as the floor recedes
 const PLAYER = 'player';
 
 const resolve = (value, state) => typeof value === 'function' ? value(state) : value;
 
-/* getPlayer() returns {recipe, palette, slot}. A cast member with the same slot
+/* getPlayer() returns {recipe, palette, slot, performance?}. A cast member with the same slot
    leaves the scene while the player is wearing their costume.
    narrate(who, line, speaker) shows a line; an empty line clears it. speaker is
    'player', a cast member, or null for the narrator. */
@@ -157,12 +157,14 @@ export function createRoom({canvas, scene, getPlayer, narrate, reducedMotion = f
 
   function walk(dt) {
     const dx = target.x - player.x, dy = (target.y - player.y) * DEPTH;
-    const distance = Math.hypot(dx, dy), step = Math.min(distance, dt * WALK_SPEED);
+    const {recipe, performance} = getPlayer();
+    const {stride, fps} = gait(recipe, performance);
+    const distance = Math.hypot(dx, dy), step = Math.min(distance, dt * stride * fps / ANIMS.walk.frames);
     if (distance > 0) {
       player.dir = (Math.round(Math.atan2(dx, dy) / (Math.PI / 4)) + 8) % 8;
       player.x += dx / distance * step;
       player.y += dy / distance * step / DEPTH;
-      player.phase += step * ANIMS.walk.frames / STRIDE;
+      player.phase += step * ANIMS.walk.frames / stride;
     }
     if (distance <= step + .01) {
       const arrived = onArrival;
@@ -195,7 +197,7 @@ export function createRoom({canvas, scene, getPlayer, narrate, reducedMotion = f
   // ---- Drawing ----
 
   function draw() {
-    const {recipe, palette} = getPlayer(), img = back.copy();
+    const {recipe, palette, performance} = getPlayer(), img = back.copy();
     const view = {state, clock, reducedMotion, tick: reducedMotion ? 0 : Math.floor(clock * 6)};
     scene.drawBackdrop?.(img, view);
     if (target) {
@@ -204,13 +206,15 @@ export function createRoom({canvas, scene, getPlayer, narrate, reducedMotion = f
       img.dot(x, y - 2, 14);
     }
     scene.drawItems?.(img, view);
-    for (const who of present().concat(player).sort((a, b) => a.y - b.y)) drawActor(img, who, recipe);
+    for (const who of present().concat(player).sort((a, b) => a.y - b.y)) {
+      drawActor(img, who, who === player ? recipe : who.recipe, who === player ? performance : who.performance);
+    }
     img.paste(front, 0, 0);
     inventory.forEach((item, i) => drawSlot(img, 4 + i * 24, scene.items[item].icon));
     ctx.putImageData(new ImageData(img.pixels(palette), img.w, img.h), 0, 0);
   }
 
-  function drawActor(img, who, playerRecipe) {
+  function drawActor(img, who, recipe, performance) {
     const x = Math.round(who.x), y = Math.round(who.y);
     let anim = who.anim, phase = who.phase;
     if (who !== player) {
@@ -220,7 +224,7 @@ export function createRoom({canvas, scene, getPlayer, narrate, reducedMotion = f
       phase = talking ? speechFrame() : clock * ANIMS.idle.fps + who.slot;
     }
     const f = reducedMotion && anim === 'idle' ? 0 : Math.floor(phase) % ANIMS[anim].frames;
-    const cel = frame(who === player ? playerRecipe : who.recipe, {dir: who.dir, anim, frame: f});
+    const cel = frame(recipe, {...performance, dir: who.dir, anim, frame: f});
     img.oval(x + 1, y, 10, 1, scene.shadowInk(x, y));
     img.paste(cel, x - X, y - Y);
   }

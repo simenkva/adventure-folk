@@ -1,6 +1,6 @@
 /* Undo and redo. Call commit() just before changing the current recipe. */
 import {$} from './dom.js';
-import {state, recipe, changed, onChange} from './state.js';
+import {state, recipe, performanceOf, changed, onChange} from './state.js';
 import {play} from './preview.js';
 
 const LIMIT = 80;
@@ -8,7 +8,7 @@ let past = [], future = [];
 
 function snapshot() {
   const {index, anim, dir, frame} = state;
-  return {recipe: structuredClone(recipe()), index, anim, dir, frame};
+  return {recipe: structuredClone(recipe()), performance: {...performanceOf()}, index, anim, dir, frame};
 }
 
 export function commit() {
@@ -21,9 +21,10 @@ export function commit() {
 function travel(from, to) {
   if (!from.length) return;
   to.push(snapshot());
-  const {recipe: saved, ...view} = from.pop();
+  const {recipe: saved, performance, ...view} = from.pop();
   Object.assign(state, view);
   state.actors[state.index] = saved;
+  state.readings[state.index] = performance;
   play(false);
   changed();
 }

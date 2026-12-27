@@ -1,18 +1,19 @@
 /* Plays the scene through the engine, with a stub for the canvas. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {presets} from '../src/actors/catalog.js';
+import {presets, X, Y} from '../src/actors/catalog.js';
+import {frame} from '../src/actors/figure.js';
 import {createRoom} from '../src/engine/room.js';
 import {briarGlen} from '../src/games/briar-glen/scene.js';
 
 globalThis.ImageData ??= class { constructor(data, width, height) { Object.assign(this, {data, width, height}); } };
 
-function start(slot = 0) {
+function start(slot = 0, performance) {
   const heard = [];
   const room = createRoom({
     canvas: {getContext: () => ({putImageData() {}})},
     scene: briarGlen,
-    getPlayer: () => ({recipe: presets[slot], palette: 'Storybook', slot}),
+    getPlayer: () => ({recipe: presets[slot], palette: 'Storybook', slot, performance}),
     narrate: (who, line, speaker) => { if (line) heard.push({who, line, speaker}); },
   });
   const wait = seconds => { for (let t = 0; t < seconds; t += .05) room.advance(.05); room.draw(); };
@@ -59,5 +60,26 @@ test('walk targets stay on the road', () => {
   for (let x = -20; x < 340; x += 10) for (let y = 0; y < 200; y += 10) {
     const p = briarGlen.walkable(x, y);
     assert.deepEqual(briarGlen.walkable(p.x, p.y), p);
+  }
+});
+
+test('Corvane advances one stride per cycle and keeps the supporting boot planted', () => {
+  for (const [mood, stride, fps] of [['neutral', 28, 9], ['afraid', 20, 7], ['angry', 28, 10]]) {
+    const {room} = start(3, {mood});
+    const x = room.player.x;
+    room.interact(x + 72, room.player.y, 'Walk');
+    for (let f = 0; f < 8; f++) {
+      assert.ok(Math.abs(room.player.phase - f) < 1e-8);
+      // The lifted boot clears the ground during the three passing cels.
+      if (f % 4 !== 0) {
+        const cel = frame(presets[3], {dir: 2, anim: 'walk', frame: f, mood});
+        const heel = cel.data.slice(Y*cel.w, (Y+1)*cel.w).indexOf(0);
+        const contact = Math.round(room.player.x) + heel - X + 2;
+        const target = x + (f < 4 ? 1 : 3) * stride / 4;
+        assert.ok(Math.abs(contact - target) <= 1, mood + ' cel ' + f);
+      }
+      room.advance(1 / fps);
+    }
+    assert.ok(Math.abs(room.player.x - x - stride) < 1e-8);
   }
 });

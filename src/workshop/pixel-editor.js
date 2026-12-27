@@ -3,9 +3,9 @@ import {W, H} from '../actors/catalog.js';
 import {palettes} from '../core/surface.js';
 import {frame as figure} from '../actors/figure.js';
 import {$, pointerCell, setPressed, setText} from './dom.js';
-import {state, recipe, currentCel, changed, onChange} from './state.js';
+import {state, recipe, performanceOf, currentCel, changed, onChange} from './state.js';
 import {commit} from './history.js';
-import {play, redraw, renderFilmstrip, showCloseup, showGrid, stage, togglePlay, whenCloseupOpens} from './preview.js';
+import {play, redraw, renderFilmstrip, showView, showGrid, stage, togglePlay, whenFigureCloses} from './preview.js';
 import {renderCast} from './cast.js';
 
 const TOOLS = ['pencil', 'rubber', 'pick'];
@@ -14,7 +14,7 @@ let painting = false, tool = 'pencil', ink = 14, drag = null;
 
 // Switch the lower tabs between the wardrobe and the pixel tools.
 export function setPainting(on) {
-  if (on) showCloseup(false);
+  if (on) showView('figure');
   painting = on;
   setPressed($('dress'), !on);
   setPressed($('paint'), on);
@@ -98,5 +98,5 @@ $('reset').onclick = () => {
   delete recipe().edits[currentCel()];
   changed();
 };
-whenCloseupOpens(() => { if (painting) setPainting(false); });
+whenFigureCloses(() => { if (painting) setPainting(false); });
 onChange(renderSwatches);

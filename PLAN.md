@@ -17,12 +17,14 @@ The first pass keeps the existing portraits and walk timing. The offline build w
 
 ## 2. Give Corvane three readings
 
-- [ ] Compare neutral, afraid and angry versions of Corvane standing, walking and speaking. Hold his proud, reserved bearing fixed. Try raised shoulders and a delayed step for fear, still hands and a set jaw for anger. Keep the strongest one or two signals.
-- [ ] Compose the pose inside `src/actors/`, independent of the workshop. Keep identity in the recipe, persistent temperament separate from transient state and intensity, and the action responsible for contact points. Give existing recipes a default temperament. At zero intensity reproduce the approved neutral performance for that temperament.
-- [ ] Select authored variations and holds with intensity from 0 to 1. Test foot planting against distance traveled in `src/engine/room.js`. If a stride shortens, adjust travel with it. Check opposing arms, delayed cloth and hair, and the last-to-first frame.
-- [ ] Add a small synchronized comparison in the workshop. Let the artist freeze action, direction and frame and change only state or intensity. Preserve the existing cel keys and apply manual pixel edits last.
+- [x] Compare neutral, afraid and angry versions of Corvane standing, walking and speaking. Hold his proud, reserved bearing fixed. Fear raises his shoulders and shortens his stride. Anger sets his jaw and brings his weight forward.
+- [x] Compose the pose inside `src/actors/`, independent of the workshop. Keep identity in the recipe, persistent temperament separate from transient state and intensity, and the action responsible for contact points. Give existing recipes a default temperament. At zero intensity reproduce the approved neutral performance for that temperament.
+- [x] Select authored variations and holds with intensity from 0 to 1. Test foot planting against distance traveled in `src/engine/room.js`. If a stride shortens, adjust travel with it. Check opposing arms, delayed cloth and hair, and the last-to-first frame.
+- [x] Add a small synchronized comparison in the workshop. Let the artist freeze action, direction and frame and change only state or intensity. Preserve the existing cel keys and apply manual pixel edits last.
 
 **Review** — Hide the labels and watch the three readings at 1×, including a rear view. If they are hard to distinguish, revisit posture and timing before adding states.
+
+The Acting view pairs native cels with 3× previews. Corvane's strong fearful walk covers 20 pixels per cycle at 7 frames per second. His usual stride covers 28 pixels at 9 frames per second. The angry gesture still follows the talk cycle until the dialogue work in milestone 4.
 
 ## 3. Test personality across three settings
 

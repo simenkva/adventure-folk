@@ -3,12 +3,13 @@
    Coordinates in this file run from crown (0) to sole (42). */
 import {Surface} from '../core/surface.js';
 import {W,H,X,Y,TOP,ANIMS,dyes,hairs,skins,normalize} from './catalog.js';
-import {bodies,sleeves,reaching,sideLegs,step,bob,swing,lift,wind} from './cels.js';
+import {bodies,sleeves,guarded,reaching,sideLegs,step,bob,swing,lift,wind,cautiousStep} from './cels.js';
+import {pose,gait} from './performance.js';
 import {drawHead} from './head.js';
 
 const modulo=(v,n)=>((v%n)+n)%n;
 
-// Draw one cel. Options are anim, dir (0–7) and frame. Returns a Surface.
+// Draw one cel. Options are anim, dir (0–7), frame, mood and intensity.
 export function frame(recipe,options={}){
  const c=normalize(recipe), anim=Object.hasOwn(ANIMS,options.anim)?options.anim:'stand', f=modulo(Math.floor(options.frame||0),ANIMS[anim].frames), dir=(options.dir??1)&7, flip=dir>4, v=flip?8-dir:dir;
  const surface=new Surface(W,H);
@@ -33,10 +34,13 @@ export function frame(recipe,options={}){
  const reach=anim==='reach'?[0,1,2,3,2,1][f]:0;
  const side=v===2, rear=v>=3, front=v===0||v===4, diag=!side&&!front;
  const broad=c.build==='Broad'?2:c.build==='Medium'?1:0;
- const lean=front?0:bent>=8?(side?7:4):bent>=3?3:reach===3?2:0;
+ const acting=pose(c,options,anim,v);
+ const lean=acting?acting.lean:front?0:bent>=8?(side?7:4):bent>=3?3:reach===3?2:0;
+ const steps=walk&&acting&&gait(c,options).short?cautiousStep:step;
+ const clothFrame=acting?(f+7)%8:f;
  const dx=walk&&front?[0,1,1,0,0,-1,-1,0][f]:0;
  const dy=walk?bob[f]:bent|| (idle&&f>=6&&f<=9?-1:0);
- const air=walk?wind[f]:idle&&f>=10&&f<14?1:0;
+ const air=walk?wind[clothFrame]:idle&&f>=10&&f<14?1:0;
  const long=['Dress','Apron','Robe'].includes(c.cut);
  const coat=c.cut==='Coat';
  function leg(near){
@@ -105,7 +109,7 @@ export function frame(recipe,options={}){
    }
  }
  function skirt(){
-   const swingX=walk?(front?air:Math.round(step[f]/(long?3:6))):0;
+   const swingX=walk?(front?air:Math.round(steps[clothFrame]/(long?3:6))):0;
    const b=5+broad, end=coat||c.cut==='Tunic'?Math.min(37,27+dy):40;
    const flare=walk&&long&&!front?[2,0,-1,0][f%4]:0;
    const left=-b-2+Math.min(0,swingX)-flare,right=b+2+Math.max(0,swingX)+flare;
@@ -160,7 +164,14 @@ export function frame(recipe,options={}){
    const i=near?f:(f+4)%8,sg=near?-1:1;
    const act=front?!near:near;
    const ox=dx+lean+(!walk&&diag&&!near?1:0)+(side?(near?-1:1):sg*((diag?near?4:3:5)+broad));
-   const oy=10+dy,lit=near||front;
+   const oy=10+dy+(acting?.shoulder??0),lit=near||front;
+   if(near&&acting?.guard){
+     d.stamp(ox-1,oy,guarded[v]);
+     return
+   }
+   // A single late accent interrupts an otherwise held angry stance.
+   const accent=talk&&acting?.brace&&act&&f>=3&&f<=5;
+   const held=acting&&acting.mood!=='neutral'&&!accent;
    let row=[0,0,0,0,0,0,0,0,0,0,0,0,0];
    let wrist, palm=false;
    if(walk){
@@ -175,15 +186,34 @@ export function frame(recipe,options={}){
        [0,0,-1,-1,-1,-2,-2,-2,-3,-3,-3,-3,-3]
      ];
      row=runs[i].map((x,j)=>{
-       if(!front)return diag?Math.round(x*.76)+sg:x;
+       if(!front){
+         const swingX=acting?.afraid?Math.round(x*.5):x;
+         return diag?Math.round(swingX*.76)+sg:swingX
+       }
        if(j>7&&swing[i]>0)return j===8?0:-sg;
        return j<3?0:sg
      });
      if(front&&swing[i]>2)row=row.slice(0,-1)
+   }else if(held){
+     if(acting.afraid){
+       row=side?[0,0,-1,-1,-1,-1,-1,-1,0,1,2,3]:[0,0,1,1,1,1,1,1,0,0,-1,-1].map(n=>sg*n);
+     }else{
+       row=side?[0,0,-1,-1,-2,-2,-3,-3,-3,-2,-2,-1]:[0,0,1,1,2,2,2,2,2,2,1,1].map(n=>sg*n);
+       if(!near)row.push(row.at(-1));
+     }
    }else if((anim==='think'&&act)||(talk&&act&&f>0&&f<7)|| (act&&reach)){
      const thinking=anim==='think';
-     const h=thinking?[9,4,1,1,2,6][f]:talk?[0,7,4,3,5,4,6,0][f]:[0,8,4,2][reach];
-     const wx=thinking?(front?-4:side?5:7)+(front?-1:1)*[0,1,0,0,0,1][f]:talk?(front?6:9):front?2+reach:4+reach*3;
+     let h,wx;
+     if(thinking){
+       h=[9,4,1,1,2,6][f];
+       wx=(front?-4:side?5:7)+(front?-1:1)*[0,1,0,0,0,1][f];
+     }else if(talk){
+       h=accent?[9,3,8][f-3]:[0,7,4,3,5,4,6,0][f];
+       wx=accent&&f!==4?(front?4:6):(front?6:9);
+     }else{
+       h=[0,8,4,2][reach];
+       wx=front?2+reach:4+reach*3;
+     }
      if(!front&&reach>=2){
        d.stamp(ox-2,oy,reaching[reach-2]);
      }else{
@@ -220,7 +250,8 @@ export function frame(recipe,options={}){
      wrist=[ox+row.at(-1)-1,oy+row.length];
    }
    const [mx,my]=wrist;
-   d.stamp(mx,my,palm?'..sk/ssssk/SSSk/.kk.':near?'ksk/kss/kSs/.kk':'ksk/ssk/sSk/kk.')
+   if(held&&acting.brace)d.stamp(mx,my,'ksk/ssS/kSk/.k.');
+   else d.stamp(mx,my,palm?'..sk/ssssk/SSSk/.kk.':near?'ksk/kss/kSs/.kk':'ksk/ssk/sSk/kk.')
  }
  function hairBack(){
    if(!['Waves','Braid'].includes(c.hair)||rear)return;
@@ -233,7 +264,7 @@ export function frame(recipe,options={}){
  if(!long){leg(false);leg(true)}
  else for(const sign of [1,-1]){
    const phase=(f+(sign===1?4:0))%8;
-   const x=(side?0:sign*(front?3:2))+(walk&&!front?Math.round(step[phase]*(side ? .96 : .69)):side?sign*3:0);
+   const x=(side?0:sign*(front?3:2))+(walk&&!front?Math.round(steps[phase]*(side ? .96 : .69)):side?sign*3:0);
    const up=walk&&phase>=4?[0,1,2,1][phase-4]:0;
    d.stamp(x-2,39-up,front?'.k66k/.k66k/k666k/kkkkk':'.k66k../.k66kk./k66666k/kkkkkkk')
  }
@@ -249,8 +280,9 @@ export function frame(recipe,options={}){
    arm(true);
    cape()
  }
- const faceX=dx+lean+(bent>=7&&!front?2:0);
- drawHead(d,c,v,faceX,dy+(bent>=7?2:0)+(anim==="think"&&[2,3].includes(f)?1:0),anim,f,air);
+ const faceX=dx+lean+(bent>=7&&!front?2:0)+(acting?.headX??0);
+ const faceY=dy+(bent>=7?2:0)+(anim==="think"&&[2,3].includes(f)?1:0)+(acting?.headY??0);
+ drawHead(d,c,v,faceX,faceY,anim,f,air,acting);
  if(!underCape)arm(true);
  if(anim==='think'&&v===0&&f>=2&&f<=4)d.stamp(dx-1,9+dy,'kss/kss/.Sk');
  const out=flip?new Surface(W,H):surface;

@@ -41,7 +41,14 @@ $('shuffle').onclick = () => {
   changed();
 };
 
+$('temperament').onchange = () => {
+  commit();
+  recipe().temperament = $('temperament').value;
+  changed();
+};
+
 onChange(() => {
+  $('temperament').value = recipe().temperament;
   $('name').value = recipe().name;
   for (const key of Object.keys(FIELDS)) $('field-' + key).value = recipe()[key];
 });

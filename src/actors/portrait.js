@@ -2,8 +2,9 @@
    layers as the figure, so each costume choice shows up in the close-up. */
 import {dyes,hairs,skins,normalize} from './catalog.js';
 import {expression,miniature} from './miniature.js';
+import {reading} from './performance.js';
 
-export function portrait(recipe,frame=0){
+export function portrait(recipe,frame=0,options){
  const c=normalize(recipe),p=miniature([[5,30],[46,7],[45,38],[6,9]]);
  const [T,t,q]=dyes[c.cloth],[U,u,I]=dyes[c.sleeve],[A,a,n]=dyes[c.trim],[K,h,H]=hairs[c.hairColor];
  const dark=c.skin==='Umber'||c.skin==='Bronze',s=skins[c.skin][1],L=skins[c.skin][2],S=dark?4:6;
@@ -101,8 +102,18 @@ export function portrait(recipe,frame=0){
  }
  const brow=c.hairColor==='Silver'?7:K;
  const brows=rows=>rows.replace(/b/g,'B');ink.B=brow;ink.f=15;
- stamp(20,21-raise,brows(soft?'..bbb.../.bb..bb./b.......':'..bbbbb./.bbbbbbb/bb......'));
- stamp(32,21-raise,brows(soft?'..bbb./.b...b':'.bbbb./bbbbbb'));
+ const {mood,intensity}=reading(options);
+ const lift=intensity>=.5?1:0;
+ if(mood==='afraid'){
+   stamp(20,21-lift,brows('.....bbb/..bbbbb./bb......'));
+   stamp(32,21-lift,brows('bbb.../.bbbb./....bb'));
+ }else if(mood==='angry'){
+   stamp(20,21+lift,brows('bbb...../.bbbbb../....bbbb'));
+   stamp(32,21+lift,brows('....bb/..bbb./bbb...'));
+ }else{
+   stamp(20,21-raise,brows(soft?'..bbb.../.bb..bb./b.......':'..bbbbb./.bbbbbbb/bb......'));
+   stamp(32,21-raise,brows(soft?'..bbb./.b...b':'.bbbb./bbbbbb'));
+ }
  if(blink){stamp(21,25,'k....k/.kkkk.');stamp(33,25,'k...k/.kkk.')}
  else{
    stamp(21,24,soft?'k.kkk../.kkkkkk/.ffkkf./..fkk../...SS.':'..kkk../.kkkkkk/.ffkkf./..fkk../..SSS.');

@@ -3,7 +3,7 @@ import {createRoom} from '../engine/room.js';
 import {briarGlen} from '../games/briar-glen/scene.js';
 import {portrait} from '../actors/portrait.js';
 import {$, $$, paint, paintIcon, pointerCell, reducedMotion, setPressed, setText} from './dom.js';
-import {state, recipe, onChange} from './state.js';
+import {state, recipe, performanceOf, onChange} from './state.js';
 
 const FRAME = 1 / 30;
 const HINTS = {Walk: 'Click a spot to walk.', Look: 'Inspect the scene.', Talk: 'Choose a person.', Take: 'Choose an item.'};
@@ -32,14 +32,15 @@ function renderSpeaker() {
   if (!speaker) return;
   const cel = room.speechFrame();
   if (cel === lastCel) return;
-  paint($('speaker'), speaker === 'player' ? portrait(recipe(), cel) : speaker.portrait(cel), state.palette);
+  const image = speaker === 'player' ? portrait(recipe(), cel, performanceOf()) : speaker.portrait(cel);
+  paint($('speaker'), image, state.palette);
   lastCel = cel;
 }
 
 export const room = createRoom({
   canvas: world,
   scene: briarGlen,
-  getPlayer: () => ({recipe: recipe(), palette: state.palette, slot: state.index}),
+  getPlayer: () => ({recipe: recipe(), palette: state.palette, slot: state.index, performance: performanceOf()}),
   narrate,
   reducedMotion,
 });

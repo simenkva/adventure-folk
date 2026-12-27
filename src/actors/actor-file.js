@@ -1,6 +1,7 @@
 /* Reading and writing saved actors. Loaded files are untrusted, so only known
    wardrobe options and well-formed pixel edits get through. */
 import {W, H, ANIMS, OPTIONS, normalize} from './catalog.js';
+import {reading} from './performance.js';
 
 const FORMAT = 'Adventure Folk 2D';
 const CEL_KEY = new RegExp(`^(${Object.keys(ANIMS).join('|')})-[0-7]-[0-9]{1,2}$`);
@@ -31,5 +32,7 @@ export function parseActorFile(text) {
   if (!source || !OPTIONS.cut.includes(source.cut)) throw Error('Not an Adventure Folk actor');
   const recipe = normalize(source);
   if (source.edits && typeof source.edits === 'object') recipe.edits = cleanEdits(source.edits);
-  return {recipe, palette: (file.palette || file.meta?.palette) === 'EGA' ? 'EGA' : 'Storybook'};
+  const loaded = {recipe, palette: (file.palette || file.meta?.palette) === 'EGA' ? 'EGA' : 'Storybook'};
+  if (file.meta?.performance) loaded.performance = reading(file.meta.performance);
+  return loaded;
 }

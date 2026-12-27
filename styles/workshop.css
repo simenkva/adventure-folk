@@ -32,6 +32,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(346px,30vw,406px);al
 .stage button{position:absolute;z-index:1;background:transparent;font:32px/1 Georgia;top:calc(50% - 20px);border-color:transparent;padding:0 6px;width:30px;height:40px;color:var(--gold)}
 #ccw{left:4px}#cw{right:4px}.stage #grid{top:6px;right:6px;font-size:22px;height:28px;color:var(--dim)}#grid[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}.stage .view{position:absolute;z-index:2;left:6px;top:6px;display:flex;gap:2px}.stage .view button{position:static;width:auto;height:26px;padding:0 8px;font:600 12px/1 system-ui,sans-serif;color:var(--dim);background:#201b2ccc}.stage .view button[aria-pressed=true]{color:var(--gold);border-color:#bf8c55;background:var(--active)}
 .stage{padding-top:38px;min-height:376px}.stage:before{bottom:18px}.stage.talking:before{display:none}.stage.talking #portrait{width:260px;max-width:calc(100% - 20px);box-sizing:content-box;border:1px solid var(--gold)}
+.stage.comparing:before{display:none}
+#acting{width:100%;padding:8px;font-size:13px;accent-color:var(--gold)}
+#readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#readings button{position:static;width:100%;height:auto;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding:3px 0 7px;font:600 13px system-ui;color:var(--ink);background:#201b2c55}
+#readings button[aria-pressed=true]{color:var(--gold);border-color:#bf8c55;background:#50384599}
+#readings canvas+canvas{width:123px;max-width:none;justify-self:center}
+#readings.blind span{visibility:hidden}
+.strength,.bearing,.bearing label{display:flex;align-items:center;gap:6px}
+.strength{margin:12px 0}.strength input{flex:1}.strength output{min-width:3ch;color:var(--gold);font-variant-numeric:tabular-nums}
+.bearing{justify-content:space-between}.bearing select{padding:4px}
+@media(max-width:365px){#acting{font-size:12px;padding:3px}.bearing,.bearing label{gap:2px}}
 .say{display:flex;gap:6px;margin:0 0 14px}.say input{flex:1;padding:7px 9px;font-size:14px}.say button{flex:none;font-size:14px}
 .controls{padding:12px 13px 16px}.transport{gap:6px}.transport select{padding:7px 2px;font-size:14px;flex:1;height:36px}#dir{flex:1.27}#play{width:36px;height:36px;padding:0;font-size:17px;color:var(--gold)}#count{min-width:42px;text-align:right}
 #frames{display:flex;align-items:center;gap:3px;margin:10px 0 16px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}
