@@ -14,6 +14,8 @@ export const fringe=[
  '..kkkkk../.khHHhhk./khHhhhhhk/KhhhhKhhK/KhhKhhhhK/KhhhhhKh./.KhhKhK../..KKK.K..',
  '..kkkkk../.khHHhhk./khHhhhhhK/KhhhhhhHK/KhhKhhKhK/KhhhhKhhK/.KhKhhhK./..KKKKK..'
 ];
+// The rear diagonal of the braided hairstyle shows the near ear and nape.
+export const rearBraidHair='...kkkk../..khHHhk./.khHhhhhk/khHhhhhhk/khhhhKhhk/KhHhhKhSk/.KhHhKhK./..KhKKk../...KKk...';
 export const hats={
  Feather:['......kkhHHk/....kkHHHhk/..kktttttk/.kttTTTtk/ktttttttk/ktTTTTTTTTk/.kkkkkkkkkk','..kHHk/...kHHhk/....kHttttk/...ktttTTtk/..kttttttttk/.kTTTTTTTTTTk/..kkkkkkkkkkk','kHHHk/.khHHhk/..khttTTk/.ktttTTttk/ktttttttttk/.kTTTTTTTTTTTk/..kkkkkkkkkkk'],
  Crown:['.e...e...e./.ee.eFe.ee./.eEeEwEeEe./.EeeeeeEeE./.kkkkkkkkk.','.e..e...e../.ee.ee.ee.e/.eEeeweeeEe/.EeeeeeEeE./.kkkkkkkkk.','..e...e..e./..ee.ee.ee./..eEeEeewe./..EeeeeeeE./..kkkkkkkk.'],
@@ -57,6 +59,63 @@ export const reaching=[
  '..kk/.kIukk/.kuuUkkkkkkkk/..kuuuuuuuuua/...kUUUuuuuua/.....kkkUUUUa/........kkkkk',
  '..kkkkkk/.kIuuuukkkkkkkka/.kuuuuuUuuuuuuua/..kUUUUuuUUUUUua/...kkkkUUkkkkkk/.......kk'
 ];
+// Head-on reach. The hand covers more of the shortened sleeve as it rises
+// towards the viewer. Each drawing starts three pixels left of the shoulder.
+export const frontReach=[
+ '...kk../..kIuk./..kuUUk/..kuUUk/..kuUk./..kuUk./..kUuk./..kUuk./..kaak./..kssk./..ksSk./...kk..',
+ '...kk../..kIuk./..kuUUk/..kuUUk/..kuUk./..kUuk./..kaak./.kSssk./.ksssSk/..kSSk./...kk..',
+ '...kk../..kIuk./..kuUUk/..kaak./.kSssSk/.kssssk/..kSSk./...kk..'
+];
+// Rear-diagonal talk poses, measured from the near shoulder to elbow and wrist.
+export const rearTalk=[
+ [1,9,3,10],
+ [2,8,5,7],
+ [2,7,6,5],
+ [2,7,6,6],
+ [2,8,5,7],
+ [1,9,3,9]
+];
+// Elbow height, wrist height and how far the hand moves towards the chin.
+export const thinkLift=[
+ [9,8,.45],
+ [8,1,1],
+ [8,1,1],
+ [8,4,.85],
+ [10,10,.25]
+];
+// From straight behind, only the outer sleeve and elbow show during Think.
+export const backThink=[
+ '...kk./..kIuk/..kuUk/.kuUkk/.kuUk./.kUuk./.kUuk./..kUk./..kk..',
+ '...kk./..kIuk/..kuUk/.kuUkk/.kuUk./.kUuk./..kUk./..kk..'
+];
+// Back-left Think is drawn before mirroring. The elbow tucks beside the
+// ribs as the forearm rises diagonally towards the chin.
+const backLeftChin='...kk../..ksSk./..kssk./..kaak./..kuUk./.kUuUk./.kuUk../kuUUk../kuUk.../.kUk.../..kk...';
+export const backLeftThink=[
+ [3,'....kk./...kssk/...ksSk/...kaak/..kuUk./.kuUUk./.kuUk../.kUuk../..kk...'],
+ [-3,backLeftChin],
+ [-3,backLeftChin],
+ [0,'....kk./...ksSk/...kssk/..kaak./..kuUk./.kUuUk./.kuUk../kuUUk../.kUk.../..kk...'],
+ [5,'....kk./...kssk/...ksSk/..kaak./.kuUUk./.kuUk../..kk...']
+];
+// Front-left Think. The forearm tapers to two cloth pixels inside the
+// outline while the fingers lift to the chin.
+const frontLeftChin='.......kk./......kssk/......kSsk/.....kaak./.....kuUk./....kuUk../...kuUk.../..kuUk..../.kuUk...../.kUk....../..kk......';
+export const frontLeftThink=[
+ [3,'.....kk.../....kssk../....kSsk../...kaak.../..kuUkk.../.kuUk...../..kk......'],
+ [-2,frontLeftChin],
+ [-2,frontLeftChin],
+ [1,'......kk../.....kssk./.....kSsk./....kaak../....kuUk../...kuUk.../..kuUk..../.kuUk...../..kk......'],
+ [6,'....kk..../...kssk.../...kSsk.../..kaak..../.kuUk...../..kk......']
+];
+// Rear pickup sleeves. The back view reaches a little outside the hip.
+export const rearPickup={
+ lower:[0,0,0,0,0,1,1,1,1,1,0,0,0,0],
+ contact:[0,0,0,0,0,1,1,1,1,1,1,0,0,-1,-1,-1],
+ backLower:[0,0,0,1,1,1,1,1,1,1,1,1,1,1],
+ backContact:[0,0,0,1,1,1,2,2,2,2,2,2,2,2,2,2],
+ far:[0,0,0,-1,-1,-1,-1,-1,-1,0,0]
+};
 // Eight outlines in the walk folio. Each row describes a complete leg's
 // silhouette from hip to heel, followed by a boot shape and a highlight.
 export const sideLegs=[
@@ -70,4 +129,6 @@ export const sideLegs=[
  [[-2,0,2,0,7,8,5,17,2,17,2,11,-1,6],[2,15,5,15,6,17,9,18,9,19,2,18],[0,2,5,8,3,15]]
 ];
 export const step=[7,3,0,-3,-7,-8,-3,4], bob=[0,1,0,-1,0,1,0,-1], swing=[-6,-5,-2,3,6,5,2,-3];
+// From directly behind, the swing reads through wrist height beside the hip.
+export const rearSleeveLength=[12,12,13,13,11,12,13,13];
 export const lift=[0,0,0,0,1,3,3,1], wind=[0,-1,-1,0,1,1,0,0];

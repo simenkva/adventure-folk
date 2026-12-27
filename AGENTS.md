@@ -10,6 +10,7 @@
 
 ## Character design
 - Natural, believable proportions within the pixel grid.
+- Give each actor a standing height as part of their identity. Height and build are independent.
 - Faces should be expressive, readable and understated.
 - Avoid overly thick upper arms. Puffed sleeves should be intentional.
 - Preserve distinct character silhouettes and personalities.
@@ -18,6 +19,7 @@
 ## Animation
 - Prioritize believable weight transfer and planted feet.
 - Preserve eight-directional movement.
+- Use each room's depth to choose the actor's apparent pixel height. Draw at that size and anchor the sprite at its feet.
 - Use deliberately authored animation poses.
 - Avoid mechanical symmetry and excessive idle movement.
 

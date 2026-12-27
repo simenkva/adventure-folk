@@ -3,7 +3,7 @@
    Coordinates in this file run from crown (0) to sole (42). */
 import {Surface} from '../core/surface.js';
 import {W,H,X,Y,TOP,ANIMS,dyes,hairs,skins,normalize} from './catalog.js';
-import {bodies,sleeves,guarded,reaching,sideLegs,step,bob,swing,lift,wind,cautiousStep} from './cels.js';
+import {bodies,sleeves,guarded,reaching,frontReach,sideLegs,step,bob,swing,lift,wind,cautiousStep,rearSleeveLength,rearTalk,thinkLift,backThink,backLeftThink,frontLeftThink,rearPickup} from './cels.js';
 import {pose,gait} from './performance.js';
 import {drawHead} from './head.js';
 
@@ -33,6 +33,15 @@ export function frame(recipe,options={}){
  const walk=anim==='walk',idle=anim==='idle',talk=anim==='talk',bent=anim==='pickup'?[0,2,7,12,12,8,3,0][f]:0;
  const reach=anim==='reach'?[0,1,2,3,2,1][f]:0;
  const side=v===2, rear=v>=3, front=v===0||v===4, diag=!side&&!front;
+ // The side nearest the viewer switches as the actor turns away.
+ const rearDiagonal=rear&&diag;
+ const nearSide=rearDiagonal?1:-1;
+ const thinking=anim==='think', rearThinking=thinking&&rear;
+ const thinkHold=thinking&&(f===2||f===3);
+ const handOverChin=dir===1&&thinkHold;
+ // The gesture belongs to the actor's left hand. On either side of the
+ // turn, choose the shoulder before mirroring the completed cel.
+ const leftArmIsNear=v===4||flip;
  const broad=c.build==='Broad'?2:c.build==='Medium'?1:0;
  const acting=pose(c,options,anim,v);
  const lean=acting?acting.lean:front?0:bent>=8?(side?7:4):bent>=3?3:reach===3?2:0;
@@ -43,8 +52,9 @@ export function frame(recipe,options={}){
  const air=walk?wind[clothFrame]:idle&&f>=10&&f<14?1:0;
  const long=['Dress','Apron','Robe'].includes(c.cut);
  const coat=c.cut==='Coat';
+ let handAtChin;
  function leg(near){
-   const i=(f+(near?0:4))%8, sg=near?-1:1;
+   const i=(f+(near?0:4))%8, sg=near?nearSide:-nearSide;
    const base=side?0:sg*(front?3:2), light=near||front, l=light?'p':'P';
    if(bent>=3){
      // Two distinct squat drawings; planted soles stay on the baseline.
@@ -140,9 +150,13 @@ export function frame(recipe,options={}){
      const off=dx+Math.round(lean*Math.max(0,10-j)/10), yy=8+j+dy;
      const row=rows[j];
      const extra=j<2?0:broad;
-     d.stamp(off-6-extra,yy,row.slice(0,6));
-     if(extra)d.rect(off-extra,yy,extra*2,1,j===10?'6':row[5]);
+     // Widen the fabric around the chest trim while keeping the trim on its seam.
+     const chestTrim=extra>0&&row[5]==='a';
+     const centerInk=chestTrim?row[4]:row[5];
+     d.stamp(off-6-extra,yy,row.slice(0,5)+centerInk);
+     if(extra)d.rect(off-extra,yy,extra*2,1,j===10?'6':centerInk);
      d.stamp(off+extra,yy,row.slice(6));
+     if(chestTrim)d.dot(off-1,yy,'a');
    }
    if(!rear&&c.cut==='Dress'){
      const x=dx+lean+(side?2:diag?1:0);
@@ -161,10 +175,32 @@ export function frame(recipe,options={}){
  // Each sleeve is a stack of horizontal runs. The offset of each run
  // is authored directly, including the folds at the elbow and the cuff.
  function arm(near){
-   const i=near?f:(f+4)%8,sg=near?-1:1;
-   const act=front?!near:near;
-   const ox=dx+lean+(!walk&&diag&&!near?1:0)+(side?(near?-1:1):sg*((diag?near?4:3:5)+broad));
+   const i=near?f:(f+4)%8,sg=near?nearSide:-nearSide;
+   const act=thinking ? near===leftArmIsNear : front?!near:near;
+   const shoulderOffset=diag&&!near&&!walk&&!rearDiagonal?1:0;
+   const ox=dx+lean+shoulderOffset+(side?(near?-1:1):sg*((diag?near?4:3:5)+broad));
    const oy=10+dy+(acting?.shoulder??0),lit=near||front;
+   if(v===0&&act&&reach){
+     d.stamp(ox-3,oy,frontReach[reach-1]);
+     return
+   }
+   if(thinking&&v===4&&act&&f>0){
+     d.stamp(ox-3,oy,backThink[thinkHold?1:0]);
+     return
+   }
+   if(thinking&&act&&f>0&&(dir===5||dir===7)){
+     const fromBehind=dir===5;
+     const [top,forearm]=(fromBehind?backLeftThink:frontLeftThink)[f-1];
+     let upper=c.cut==='Dress'?sleeves.dress:sleeves.fitted;
+     if(!fromBehind&&f===5)upper=[...upper,'.kuUk','.kuk.'];
+     const elbow=fromBehind?3:-4;
+     upper.forEach((ink,j)=>{
+       const x=Math.round(ox+(elbow-ox)*j/(upper.length-1));
+       d.stamp(x-2,oy+j,fromBehind?ink.split('').reverse().join(''):ink)
+     });
+     d.stamp(fromBehind?2:-6,oy+top,forearm);
+     return
+   }
    if(near&&acting?.guard){
      d.stamp(ox-1,oy,guarded[v]);
      return
@@ -174,7 +210,9 @@ export function frame(recipe,options={}){
    const held=acting&&acting.mood!=='neutral'&&!accent;
    let row=[0,0,0,0,0,0,0,0,0,0,0,0,0];
    let wrist, palm=false;
-   if(walk){
+   if(walk&&v===4){
+     row=Array.from({length:rearSleeveLength[i]},(_,j)=>j<3?0:sg);
+   }else if(walk){
      const runs=[
        [0,0,-1,-1,-2,-2,-3,-3,-4,-5,-5,-6],
        [0,0,0,-1,-1,-2,-2,-3,-3,-4,-4,-5,-5],
@@ -188,7 +226,8 @@ export function frame(recipe,options={}){
      row=runs[i].map((x,j)=>{
        if(!front){
          const swingX=acting?.afraid?Math.round(x*.5):x;
-         return diag?Math.round(swingX*.76)+sg:swingX
+         const across=rearDiagonal ? .5 : .76;
+         return diag?Math.round(swingX*across)+(rearDiagonal&&j<3?0:sg):swingX
        }
        if(j>7&&swing[i]>0)return j===8?0:-sg;
        return j<3?0:sg
@@ -201,31 +240,52 @@ export function frame(recipe,options={}){
        row=side?[0,0,-1,-1,-2,-2,-3,-3,-3,-2,-2,-1]:[0,0,1,1,2,2,2,2,2,2,1,1].map(n=>sg*n);
        if(!near)row.push(row.at(-1));
      }
-   }else if((anim==='think'&&act)||(talk&&act&&f>0&&f<7)|| (act&&reach)){
-     const thinking=anim==='think';
-     let h,wx;
+   }else if(act&&((thinking&&f>0)||(talk&&f>0&&f<7)||reach)){
+     const rearReach=reach>0&&rearDiagonal;
+     let h,wx,ex,ey;
      if(thinking){
-       h=[9,4,1,1,2,6][f];
-       wx=(front?-4:side?5:7)+(front?-1:1)*[0,1,0,0,0,1][f];
+       const chin=handOverChin?3:[0,2,4,4,0][v];
+       const [elbowY,wristY,towardsChin]=thinkLift[f-1];
+       ex=side?0:sg*2;
+       ey=elbowY;
+       h=handOverChin?3:wristY;
+       wx=Math.round((chin-ox)*towardsChin);
+     }else if(talk&&rearDiagonal){
+       const gesture=accent ? [0,2,0][f-3] : f-1;
+       [ex,ey,wx,h]=rearTalk[gesture];
      }else if(talk){
        h=accent?[9,3,8][f-3]:[0,7,4,3,5,4,6,0][f];
        wx=accent&&f!==4?(front?4:6):(front?6:9);
+     }else if(rearReach){
+       // Foreshorten the reach from the near shoulder. At full extension
+       // the fingertip still lands at the scripted contact position.
+       h=[0,10,6,2][reach];
+       wx=Math.max(1,[0,1,3,5][reach]-2*broad);
+       ex=Math.floor(wx/2);
+       ey=[0,9,6,3][reach];
      }else{
        h=[0,8,4,2][reach];
        wx=front?2+reach:4+reach*3;
      }
-     if(!front&&reach>=2){
+     if(!front&&!rearReach&&reach>=2){
        d.stamp(ox-2,oy,reaching[reach-2]);
      }else{
-       const ex=thinking?(front?-2:2):Math.round(wx*.5), ey=thinking?8:talk?7:h;
-       edge(ox,oy,'u',[-1,0,1,0,ex+1,ey,ex-1,ey+1,ex-2,ey,-2,2]);
+       ex??=Math.round(wx*.5);
+       ey??=talk?7:h;
+       const sleeveInk=thinking&&!lit?'U':'u';
+       const innerElbow=ex-2;
+       edge(ox,oy,sleeveInk,[-1,0,1,0,ex+1,ey,ex-1,ey+1,innerElbow,ey,-2,2]);
        path(ox,oy,'U',[-1,2,ex-1,ey]);
-       d.dot(ox,oy+1,'I');
-       edge(ox,oy,'u',[ex-1,ey-2,wx-1,h-2,wx+1,h-1,wx+1,h+1,ex+1,ey+2,ex-2,ey+1]);
-       d.line(ox+ex,oy+ey,ox+wx,oy+h,'u');
+       d.dot(ox,oy+1,thinking&&!lit?'u':'I');
+       edge(ox,oy,sleeveInk,[ex-1,ey-2,wx-1,h-2,wx+1,h-1,wx+1,h+1,ex+1,ey+2,innerElbow,ey+1]);
+       d.line(ox+ex,oy+ey,ox+wx,oy+h,sleeveInk);
        d.line(ox+wx,oy+h-1,ox+wx,oy+h+1,'a');
      }
      wrist=[ox+wx+(thinking?-1:1),oy+h-(thinking?4:2)];palm=!thinking;
+   }else if(bent>=3&&rear){
+     if(!act)row=rearPickup.far;
+     else if(v===4)row=bent>=8?rearPickup.backContact:rearPickup.backLower;
+     else row=bent>=8?rearPickup.contact:rearPickup.lower;
    }else if(bent>=3){
      if(act){
        row=bent>=8?[0,0,1,1,1,2,2,3,3,4,4,5,5,6,6,6]:[0,0,0,1,1,1,2,2,2,3,3,3,4,4];
@@ -244,14 +304,18 @@ export function frame(recipe,options={}){
          ink=ink.replaceAll('u','U').replace('I','U');
          if(j<4)ink=ink.replace('U','u')
        }
-       if(!near)ink=ink.split('').reverse().join('');
+       if(sg>0)ink=ink.split('').reverse().join('');
        d.stamp(ox+row[j]-2,oy+j,ink)
      }
      wrist=[ox+row.at(-1)-1,oy+row.length];
    }
    const [mx,my]=wrist;
+   if(handOverChin&&act){
+     handAtChin=[mx,my];
+     return
+   }
    if(held&&acting.brace)d.stamp(mx,my,'ksk/ssS/kSk/.k.');
-   else d.stamp(mx,my,palm?'..sk/ssssk/SSSk/.kk.':near?'ksk/kss/kSs/.kk':'ksk/ssk/sSk/kk.')
+   else d.stamp(mx,my,palm?'..sk/ssssk/SSSk/.kk.':sg<0?'ksk/kss/kSs/.kk':'ksk/ssk/sSk/kk.')
  }
  function hairBack(){
    if(!['Waves','Braid'].includes(c.hair)||rear)return;
@@ -262,29 +326,34 @@ export function frame(recipe,options={}){
  }
  if(!rear)cape();
  if(!long){leg(false);leg(true)}
- else for(const sign of [1,-1]){
-   const phase=(f+(sign===1?4:0))%8;
-   const x=(side?0:sign*(front?3:2))+(walk&&!front?Math.round(steps[phase]*(side ? .96 : .69)):side?sign*3:0);
+ else for(const near of [false,true]){
+   const sign=near?nearSide:-nearSide;
+   const phase=(f+(near?0:4))%8;
+   const strideScale=side ? .96 : rearDiagonal ? .62 : .69;
+   const x=(side?0:sign*(front?3:2))+(walk&&!front?Math.round(steps[phase]*strideScale):side?sign*3:0);
    const up=walk&&phase>=4?[0,1,2,1][phase-4]:0;
-   d.stamp(x-2,39-up,front?'.k66k/.k66k/k666k/kkkkk':'.k66k../.k66kk./k66666k/kkkkkkk')
+   if(rearDiagonal&&!near)d.stamp(x-2,39-up,'.k64k/.k64k/k664kk/kkkkkk');
+   else d.stamp(x-2,39-up,front?'.k66k/.k66k/k666k/kkkkk':'.k66k../.k66kk./k66666k/kkkkkkk')
  }
  hairBack();
- const farFront=front&&(!walk||swing[(f+4)%8]>1);
- if(!farFront&&(!diag||walk))arm(false);
+ const farArmOverTorso=diag ? !walk&&!rearDiagonal : front&&!rearThinking&&(!walk||swing[(f+4)%8]>1);
+ const nearArmUnderTorso=thinking&&v===4&&f>0;
+ if(!farArmOverTorso)arm(false);
+ if(nearArmUnderTorso)arm(true);
  if(long||coat||c.cut==='Tunic')skirt();
  torso();
- if(farFront||diag&&!walk)arm(false);
+ if(farArmOverTorso)arm(false);
  // Seen from behind, the cloth falls over both sleeves for the whole swing.
  const underCape=rear&&c.cape!=='None';
- if(underCape){
-   arm(true);
-   cape()
- }
- const faceX=dx+lean+(bent>=7&&!front?2:0)+(acting?.headX??0);
+ const armBehindHead=underCape||rearThinking;
+ if(armBehindHead&&!nearArmUnderTorso)arm(true);
+ if(underCape)cape();
+ const thinkHeadShift=dir===5&&thinkHold?1:0;
+ const faceX=dx+lean+(bent>=7&&!front?2:0)+(acting?.headX??0)+thinkHeadShift;
  const faceY=dy+(bent>=7?2:0)+(anim==="think"&&[2,3].includes(f)?1:0)+(acting?.headY??0);
  drawHead(d,c,v,faceX,faceY,anim,f,air,acting);
- if(!underCape)arm(true);
- if(anim==='think'&&v===0&&f>=2&&f<=4)d.stamp(dx-1,9+dy,'kss/kss/.Sk');
+ if(handAtChin)d.stamp(...handAtChin,'ksk/ssk/sSk/kk.');
+ if(!armBehindHead)arm(true);
  const out=flip?new Surface(W,H):surface;
  if(flip)out.paste(surface,0,0,true);
  const patch=recipe.edits?.[anim+'-'+dir+'-'+f];

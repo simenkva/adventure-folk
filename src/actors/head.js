@@ -1,24 +1,29 @@
 /* Head, hair, headwear and face, drawn onto the figure's ink-mapped surface. */
 import {speech} from './catalog.js';
-import {faces,fringe,hats,pickHatX} from './cels.js';
+import {faces,fringe,rearBraidHair,hats,pickHatX} from './cels.js';
 
 export function drawHead(d,c,v,x,y,anim,f,wind,acting){
  const rear=v>=3,side=v===2, blink=(anim==='idle'&&f===12)||(anim==='think'&&f===2);
  const hair=c.hair;
+ const rearBraid=hair==='Braid'&&v===3;
  d.stamp(x-4,y,faces[v]);
  if(hair!=='Bald'){
-   d.stamp(x-4,y-1,fringe[v]);
+   if(rearBraid)d.stamp(x-5,y-1,rearBraidHair);
+   else d.stamp(x-4,y-1,fringe[v]);
    if(hair==='Bun')d.stamp(x+(side?-7:-3),y-3,'.kkk./khHhk/khhhK/.KKK.');
    if(hair==='Curls'){
      d.stamp(x-5,y-1,'.kHh.kHhhk/khhHkhhhHhK/KHhhKhhKhhK/KhhK/KHhK/KhK');
      if(v!==2)d.stamp(x+3,y+1,'hHK/.hhK/.KhK/.hK/.KK');
    }
-   if(hair==='Bob'||hair==='Waves'||hair==='Braid'){
+   if(hair==='Bob'||hair==='Waves'||(hair==='Braid'&&!rearBraid)){
      d.stamp(x-5,y+2,'.khh/KHhK/KhhK/KhK./KhhK/'+(hair==='Bob'?'KKK':'.KhK'));
      if(v===0||rear)d.stamp(x+3,y+2,'hhK/KhK/KhK/KhhK/KhhK/KKK');
      if(rear)d.stamp(x-3,y+3,'hhKhHhh/hHhhKhh/KhhhHhK/hKhhKhK/KKhhKKK');
    }
-   if(hair==='Braid'&&rear)d.stamp(x-1+wind,y+6,'KhK/hHK/KhK/hHK/KhK/hHK/KhK/aaa/.hK');
+   if(hair==='Braid'&&rear){
+     const nape=v===3?-3:-1;
+     d.stamp(x+nape+wind,y+6,'KhK/hHK/KhK/hHK/KhK/hHK/KhK/aaa/.hK')
+   }
  }
  if(c.hat==='Hood'){
    d.stamp(x-5,y-2,'...kkkkk.../..kttTttk../.ktTTttttk./ktTTtKKKttk/ktTtk...Ktk/ktTtk...Ktk/ktTtk...Ktk/ktTTk...Ktk/ktTttk.kttk/ktTTTTTTTtk');

@@ -61,6 +61,12 @@ Use this exercise when designing or reviewing an animation. **Change one dimensi
 
 Start with a convincing neutral expression. Give the eyes a common point of attention. Check the relationship between the hairline, eyes, nose, mouth and chin in front, three-quarter and profile views. Make sure hats, hair and beards leave the essential features readable.
 
+### Height and distance
+
+Give each actor a physical standing height measured from the soles to the crown of the head. Hats, hair and posture contribute to the silhouette. Build is a separate choice. A short actor can be broad, and a tall actor can be slight. Draw the proportions so the height difference reads when two actors stand on the same ground line.
+
+Each room sets how large an actor appears at different depths. The same actor appears smaller farther from the viewer, while their physical height stays part of their identity. Start with a few authored pixel sizes and anchor every size at the feet. Check the transition between sizes in motion, especially when a foot is planted or a hand is reaching for a prop.
+
 Preserve facial identity across directions, expressions and both palettes. The conversation portrait should feel like a closer look at the person standing in the scene. Coordinate the gaze, speech and expression at both scales.
 
 ## Emotion and thought
@@ -98,13 +104,20 @@ Use held poses and carefully chosen intermediate cels for transitions. Keep faci
 
 Draw on the slightly exaggerated head movements of the LucasArts adventures. **Let the player hear the emphasis in a line, even with the sound off.**
 
-Give a speaking actor three layers of animation, each with its own timing.
+Give a speaking actor four layers of animation. Each can change on its own schedule.
 
 | Layer | What it conveys | What moves |
 | --- | --- | --- |
+| Expression | How the actor feels as the line begins and ends | Eyes, cheeks, resting mouth and posture hold or change a feeling. |
 | Articulation | The sounds and pauses of speech | The lips and jaw alternate between a few clear shapes. |
 | Prosody | Which words carry the emphasis | A nod, tilt or lift of the chin lands on a stressed word. |
 | Acting | What the speaker wants the listener to believe | Gaze, posture, hands and deliberate stillness reveal or conceal a feeling. |
+
+### Speaking through an expression
+
+Ask an actor to say “I know” twice, first with delight and then through clenched teeth. Keep the head still and give both readings exactly the same timing. On the vowel in *know*, how far does the jaw drop? Where do the corners of the mouth go? What remains when the lips close?
+
+Draw those choices at both scales. A single pixel can narrow the opening of the mouth in the scene. In the portrait, the cheek and jaw can help carry the same tension. Let the figure and portrait open, close and pause together. When someone stops speaking, let the feeling linger until something changes it.
 
 ### A vocabulary of gestures
 
