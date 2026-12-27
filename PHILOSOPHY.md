@@ -19,6 +19,18 @@ Draw broadly from adventure games of the late 1980s and early 1990s. Each refere
 
 Study the choices those artists made under tight constraints. Give Adventure Folk its own characters, settings and visual language. Let the scene decide whether a performance calls for quiet dignity, broad comedy or something in between.
 
+## One cast of actors, several worlds
+
+Begin in the fairy-tale world of Briar Glen. Bring the same drawing and acting principles to science fiction and crime stories. Let the setting shape the clothes, props and circumstances. Give every actor access to the same gestures and let personality and state influence how they perform them.
+
+Try the same moment in three worlds. Someone is afraid of what lies beyond a door and has to open it anyway.
+
+- At the inn, the wizard straightens his shoulders before he reaches for the latch.
+- On an orbital station, the engineer checks the pressure gauge twice before touching the airlock control.
+- Outside an apartment, the detective lifts a hand to knock, then pauses to listen.
+
+Watch the moment from behind. Where does each actor hesitate? What gives the fear away?
+
 ## Every character is an actor
 
 Compose a performance from four independent dimensions.
